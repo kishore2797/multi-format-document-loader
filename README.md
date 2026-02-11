@@ -1,92 +1,94 @@
-# Multi-Format Document Loader
+# 📄 Multi-Format Document Loader
 
-A production-ready, full-stack document ingestion and parsing system that accepts **PDF, DOCX, TXT, and Markdown** files through a unified API. Each format is handled by a dedicated parser that extracts clean, structured text — then splits it into configurable chunks ready for **RAG pipelines, vector embeddings, semantic search, summarization, and Q&A systems**.
+> 🚀 A production-ready, full-stack document ingestion and parsing system that accepts **PDF, DOCX, TXT, and Markdown** files through a unified API. Each format is handled by a dedicated parser that extracts clean, structured text — then splits it into configurable chunks ready for **RAG pipelines, vector embeddings, semantic search, summarization, and Q&A systems**.
 
----
-
-## Table of Contents
-
-- [Purpose](#purpose)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Architecture Overview](#architecture-overview)
-- [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [How to Run](#how-to-run)
-- [Environment Variables & Configuration](#environment-variables--configuration)
-- [Credentials & API Keys](#credentials--api-keys)
-- [API Reference](#api-reference)
-- [Frontend UI Guide](#frontend-ui-guide)
-- [Document Processing Pipeline](#document-processing-pipeline)
-- [Parsers — Detailed Implementation](#parsers--detailed-implementation)
-- [Chunking Strategies — Detailed Implementation](#chunking-strategies--detailed-implementation)
-- [Data Models](#data-models)
-- [Error Handling](#error-handling)
-- [Extending with Custom Parsers](#extending-with-custom-parsers)
-- [Limitations & Known Constraints](#limitations--known-constraints)
-- [Troubleshooting](#troubleshooting)
+![Dashboard Preview](assets/dashboard-preview.png)
 
 ---
 
-## Purpose
+## 📑 Table of Contents
+
+- [🎯 Purpose](#-purpose)
+- [✨ Features](#-features)
+- [🛠️ Tech Stack](#️-tech-stack)
+- [🏗️ Architecture Overview](#️-architecture-overview)
+- [📁 Project Structure](#-project-structure)
+- [📋 Prerequisites](#-prerequisites)
+- [⚙️ Installation](#️-installation)
+- [▶️ How to Run](#️-how-to-run)
+- [🔧 Environment Variables & Configuration](#-environment-variables--configuration)
+- [🔑 Credentials & API Keys](#-credentials--api-keys)
+- [📡 API Reference](#-api-reference)
+- [🖥️ Frontend UI Guide](#️-frontend-ui-guide)
+- [🔄 Document Processing Pipeline](#-document-processing-pipeline)
+- [🔍 Parsers — Detailed Implementation](#-parsers--detailed-implementation)
+- [✂️ Chunking Strategies — Detailed Implementation](#️-chunking-strategies--detailed-implementation)
+- [📊 Data Models](#-data-models)
+- [⚠️ Error Handling](#️-error-handling)
+- [🧩 Extending with Custom Parsers](#-extending-with-custom-parsers)
+- [🚧 Limitations & Known Constraints](#-limitations--known-constraints)
+- [🛠️ Troubleshooting](#️-troubleshooting)
+
+---
+
+## 🎯 Purpose
 
 Modern AI/ML workflows (RAG, LLM-powered search, document Q&A) require clean, structured text extracted from diverse file formats. The problem: every format needs different parsing logic — PDFs with tables break, DOCX styles get lost, encoding issues corrupt text files, and Markdown frontmatter gets ignored.
 
 **This project solves that** by providing:
 
-1. **One unified upload API** that accepts any supported format and returns a consistent JSON response.
-2. **Format-specific parsers** that understand each file type's structure — page boundaries in PDFs, heading hierarchies in DOCX, YAML frontmatter in Markdown, encoding detection in plain text.
-3. **Configurable text chunking** that breaks documents into embedding-ready segments using semantic, fixed-size, or sentence-based strategies.
-4. **A visual dashboard** to upload, inspect, export, and manage parsed documents without writing code.
+1. 📤 **One unified upload API** that accepts any supported format and returns a consistent JSON response.
+2. 🧠 **Format-specific parsers** that understand each file type's structure — page boundaries in PDFs, heading hierarchies in DOCX, YAML frontmatter in Markdown, encoding detection in plain text.
+3. ✂️ **Configurable text chunking** that breaks documents into embedding-ready segments using semantic, fixed-size, or sentence-based strategies.
+4. 🖥️ **A visual dashboard** to upload, inspect, export, and manage parsed documents without writing code.
 
-### Who Is This For?
+### 👥 Who Is This For?
 
-- **AI/ML Engineers** building RAG pipelines that ingest client-uploaded documents
-- **Backend Developers** who need a document parsing microservice
-- **Data Engineers** preparing text corpora for NLP tasks
-- **Anyone** who needs to extract structured text from mixed-format document collections
-
----
-
-## Features
-
-### Document Parsing
-- **PDF**: Page-level text extraction, metadata (author, title, creation date, page count), password detection, corrupt file validation
-- **DOCX**: Heading/paragraph extraction with style preservation, table content extraction, section hierarchy, core property metadata
-- **TXT**: Automatic encoding detection (UTF-8, Latin-1, etc.), BOM stripping, line ending normalization
-- **Markdown**: YAML frontmatter extraction, heading hierarchy, code block detection, link extraction, clean text conversion
-
-### Text Chunking
-- **Semantic** — Splits by document sections/headings; preserves logical boundaries
-- **Fixed-size** — Character-count chunks with configurable overlap; uniform sizes for embedding
-- **Sentence-based** — Splits on sentence boundaries; never cuts mid-sentence
-
-### Document Management
-- **Single & batch upload** (up to 20 files, 50MB each, 200MB per batch)
-- **Status tracking** through the full lifecycle: `uploaded → validating → parsing → chunking → ready`
-- **Retry failed parses** with different settings (force parser, force encoding, change chunking)
-- **Export** in 4 formats: JSON, plain text, JSONL, CSV
-- **Filter & search** documents by status
-- **Delete** individual documents or batches
-
-### System Health
-- **Health endpoint** reporting parser availability and library versions
-- **Diagnostics endpoint** running live test parses with timing benchmarks
-
-### Frontend Dashboard
-- **Drag-and-drop upload** with file type validation and chunking settings
-- **Document list** with status badges, format tags, word counts, and action buttons
-- **Document viewer modal** with tabs: Overview, Full Text, Sections, Chunks
-- **Copy-to-clipboard** for individual chunks
-- **Health panel** showing real-time parser status and diagnostics
-- **Statistics panel** with document/chunk counts
+- 🤖 **AI/ML Engineers** building RAG pipelines that ingest client-uploaded documents
+- 💻 **Backend Developers** who need a document parsing microservice
+- 📊 **Data Engineers** preparing text corpora for NLP tasks
+- 🙋 **Anyone** who needs to extract structured text from mixed-format document collections
 
 ---
 
-## Tech Stack
+## ✨ Features
 
-### Backend
+### 📄 Document Parsing
+- 📕 **PDF**: Page-level text extraction, metadata (author, title, creation date, page count), password detection, corrupt file validation
+- 📘 **DOCX**: Heading/paragraph extraction with style preservation, table content extraction, section hierarchy, core property metadata
+- 📝 **TXT**: Automatic encoding detection (UTF-8, Latin-1, etc.), BOM stripping, line ending normalization
+- 📗 **Markdown**: YAML frontmatter extraction, heading hierarchy, code block detection, link extraction, clean text conversion
+
+### ✂️ Text Chunking
+- 🧠 **Semantic** — Splits by document sections/headings; preserves logical boundaries
+- 📏 **Fixed-size** — Character-count chunks with configurable overlap; uniform sizes for embedding
+- 💬 **Sentence-based** — Splits on sentence boundaries; never cuts mid-sentence
+
+### 📂 Document Management
+- 📤 **Single & batch upload** (up to 20 files, 50MB each, 200MB per batch)
+- 🔄 **Status tracking** through the full lifecycle: `uploaded → validating → parsing → chunking → ready`
+- 🔁 **Retry failed parses** with different settings (force parser, force encoding, change chunking)
+- 📦 **Export** in 4 formats: JSON, plain text, JSONL, CSV
+- 🔍 **Filter & search** documents by status
+- 🗑️ **Delete** individual documents or batches
+
+### 💚 System Health
+- 🩺 **Health endpoint** reporting parser availability and library versions
+- 🧪 **Diagnostics endpoint** running live test parses with timing benchmarks
+
+### 🖥️ Frontend Dashboard
+- 🎯 **Drag-and-drop upload** with file type validation and chunking settings
+- 📋 **Document list** with status badges, format tags, word counts, and action buttons
+- 👁️ **Document viewer modal** with tabs: Overview, Full Text, Sections, Chunks
+- 📋 **Copy-to-clipboard** for individual chunks
+- 💚 **Health panel** showing real-time parser status and diagnostics
+- 📊 **Statistics panel** with document/chunk counts
+
+---
+
+## 🛠️ Tech Stack
+
+### ⚙️ Backend
 
 | Component | Technology | Version | Purpose |
 |-----------|-----------|---------|---------|
@@ -103,7 +105,7 @@ Modern AI/ML workflows (RAG, LLM-powered search, document Q&A) require clean, st
 | **UUID Generation** | uuid6 | ≥ 2024.1.12 | Unique document and chunk identifiers |
 | **File Upload** | python-multipart | ≥ 0.0.6 | Multipart form data parsing |
 
-### Frontend
+### 🎨 Frontend
 
 | Component | Technology | Version | Purpose |
 |-----------|-----------|---------|---------|
@@ -116,7 +118,7 @@ Modern AI/ML workflows (RAG, LLM-powered search, document Q&A) require clean, st
 
 ---
 
-## Architecture Overview
+## 🏗️ Architecture Overview
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -161,7 +163,7 @@ Modern AI/ML workflows (RAG, LLM-powered search, document Q&A) require clean, st
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```
 multi-format-document-loader/
@@ -234,7 +236,7 @@ multi-format-document-loader/
 
 ---
 
-## Prerequisites
+## 📋 Prerequisites
 
 | Requirement | Minimum Version | Check Command |
 |-------------|----------------|---------------|
@@ -245,7 +247,7 @@ multi-format-document-loader/
 
 > **libmagic** is required by `python-magic` for MIME type detection during file validation. Without it, `python-magic` will throw an import error.
 
-### Installing libmagic
+### 🔧 Installing libmagic
 
 **macOS (Homebrew):**
 ```bash
@@ -265,16 +267,16 @@ pip install python-magic-bin
 
 ---
 
-## Installation
+## ⚙️ Installation
 
-### 1. Clone the Repository
+### 1️⃣ Clone the Repository
 
 ```bash
 git clone <your-repo-url>
 cd multi-format-document-loader
 ```
 
-### 2. Backend Setup
+### 2️⃣ Backend Setup
 
 ```bash
 cd backend
@@ -288,7 +290,7 @@ source venv/bin/activate        # macOS / Linux
 pip install -r requirements.txt
 ```
 
-**What gets installed** (13 packages + transitive dependencies):
+**📦 What gets installed** (13 packages + transitive dependencies):
 - `fastapi` + `uvicorn` — Web framework and ASGI server
 - `python-multipart` — Multipart form file upload parsing
 - `PyPDF2` — PDF text extraction
@@ -301,7 +303,7 @@ pip install -r requirements.txt
 - `uuid6` — UUID generation
 - `nltk` — Sentence tokenization
 
-### 3. Frontend Setup
+### 3️⃣ Frontend Setup
 
 ```bash
 cd frontend
@@ -310,7 +312,7 @@ cd frontend
 npm install
 ```
 
-**What gets installed** (6 runtime + 7 dev dependencies):
+**📦 What gets installed** (6 runtime + 7 dev dependencies):
 - `react` + `react-dom` — UI framework
 - `tailwindcss` + `@tailwindcss/vite` — Styling
 - `axios` — HTTP client
@@ -320,24 +322,24 @@ npm install
 
 ---
 
-## How to Run
+## ▶️ How to Run
 
-### Development Mode (Two Terminals)
+### 🧑‍💻 Development Mode (Two Terminals)
 
-**Terminal 1 — Backend:**
+**🖥️ Terminal 1 — Backend:**
 ```bash
 cd backend
 source venv/bin/activate
 uvicorn app.main:app --reload --port 8001
 ```
 
-**Terminal 2 — Frontend:**
+**🎨 Terminal 2 — Frontend:**
 ```bash
 cd frontend
 npm run dev
 ```
 
-### Access Points
+### 🌐 Access Points
 
 | Service | URL | Description |
 |---------|-----|-------------|
@@ -348,7 +350,7 @@ npm run dev
 
 > The frontend dev server (Vite) proxies all `/api/*` requests to the backend automatically. You interact with the app entirely through the frontend URL.
 
-### Production Build
+### 🏭 Production Build
 
 ```bash
 cd frontend
@@ -356,7 +358,7 @@ npm run build        # Outputs to frontend/dist/
 npm run preview      # Preview production build locally
 ```
 
-### Changing the Backend Port
+### 🔀 Changing the Backend Port
 
 If port 8001 is occupied, start the backend on another port and update the frontend proxy:
 
@@ -366,7 +368,7 @@ If port 8001 is occupied, start the backend on another port and update the front
 
 ---
 
-## Environment Variables & Configuration
+## 🔧 Environment Variables & Configuration
 
 The backend uses environment variables with sensible defaults. **No `.env` file is required** — all values have built-in defaults.
 
@@ -378,7 +380,7 @@ The backend uses environment variables with sensible defaults. **No `.env` file 
 | `CLEANUP_AFTER_HOURS` | `24` | Hours before uploaded files are eligible for cleanup |
 | `CORS_ORIGINS` | `http://localhost:5173,http://localhost:3000` | Comma-separated allowed CORS origins |
 
-### Overriding Defaults
+### 🔄 Overriding Defaults
 
 ```bash
 # Example: increase file size limit to 100MB and allow a custom frontend origin
@@ -386,7 +388,7 @@ MAX_FILE_SIZE=104857600 CORS_ORIGINS="http://localhost:5173,http://myapp.com" \
   uvicorn app.main:app --reload --port 8001
 ```
 
-### Hardcoded Configuration (in `backend/app/config.py`)
+### 📌 Hardcoded Configuration (in `backend/app/config.py`)
 
 | Setting | Value | Description |
 |---------|-------|-------------|
@@ -399,9 +401,9 @@ MAX_FILE_SIZE=104857600 CORS_ORIGINS="http://localhost:5173,http://myapp.com" \
 
 ---
 
-## Credentials & API Keys
+## 🔑 Credentials & API Keys
 
-### No API Keys Required
+### ✅ No API Keys Required
 
 This application is **entirely self-contained** and runs locally. It does **not** call any external APIs, cloud services, or third-party authentication providers.
 
@@ -410,7 +412,7 @@ This application is **entirely self-contained** and runs locally. It does **not*
 - **No cloud storage keys** — Files are stored in the local `backend/uploads/` directory.
 - **No authentication** — The app has no login system. It is designed for local development and internal use.
 
-### If You Integrate This Into a Larger System
+### 🔗 If You Integrate This Into a Larger System
 
 If you deploy this as a microservice or add authentication later, you would need:
 
@@ -423,9 +425,9 @@ If you deploy this as a microservice or add authentication later, you would need
 
 ---
 
-## API Reference
+## 📡 API Reference
 
-### Root
+### 🏠 Root
 
 ```
 GET /
@@ -434,9 +436,9 @@ Returns app name, version, docs URL, and supported formats.
 
 ---
 
-### Upload Endpoints
+### 📤 Upload Endpoints
 
-#### Upload Single Document
+#### 📄 Upload Single Document
 
 ```
 POST /api/upload
@@ -460,7 +462,7 @@ Content-Type: multipart/form-data
 }
 ```
 
-#### Upload Batch
+#### 📦 Upload Batch
 
 ```
 POST /api/upload/batch
@@ -490,9 +492,9 @@ Content-Type: multipart/form-data
 
 ---
 
-### Document Endpoints
+### 📂 Document Endpoints
 
-#### List Documents
+#### 📋 List Documents
 
 ```
 GET /api/documents?status=ready&limit=50&offset=0
@@ -504,7 +506,7 @@ GET /api/documents?status=ready&limit=50&offset=0
 | `limit` | integer | `50` | Max results (1–200) |
 | `offset` | integer | `0` | Pagination offset |
 
-#### Get Document (Full Detail)
+#### 🔍 Get Document (Full Detail)
 
 ```
 GET /api/documents/{document_id}
@@ -512,7 +514,7 @@ GET /api/documents/{document_id}
 
 Returns the complete document including metadata, full text, sections, all chunks, and parsing info.
 
-#### Get Document Status
+#### 📊 Get Document Status
 
 ```
 GET /api/documents/{document_id}/status
@@ -520,7 +522,7 @@ GET /api/documents/{document_id}/status
 
 Returns lightweight status check. For failed documents, includes `error`, `error_type`, and `suggested_action`.
 
-#### Export Document
+#### 📦 Export Document
 
 ```
 GET /api/documents/{document_id}/export?format=json
@@ -533,7 +535,7 @@ GET /api/documents/{document_id}/export?format=json
 | `jsonl` | `application/jsonl` | One JSON object per chunk, one per line |
 | `csv` | `text/csv` | Sections exported as CSV (heading, level, type, text) |
 
-#### Retry Failed Document
+#### 🔁 Retry Failed Document
 
 ```
 POST /api/documents/{document_id}/retry
@@ -554,7 +556,7 @@ Content-Type: application/json
 
 All fields are optional. Maximum 3 retries per document.
 
-#### Delete Document
+#### 🗑️ Delete Document
 
 ```
 DELETE /api/documents/{document_id}
@@ -564,9 +566,9 @@ Removes the document record and deletes the uploaded file from disk.
 
 ---
 
-### Health Endpoints
+### 💚 Health Endpoints
 
-#### Health Check
+#### 🩺 Health Check
 
 ```
 GET /api/health
@@ -574,7 +576,7 @@ GET /api/health
 
 Returns parser availability, library versions (PyPDF2, python-docx, markdown-it-py, chardet), and supported formats.
 
-#### Diagnostics
+#### 🧪 Diagnostics
 
 ```
 GET /api/health/diagnostics
@@ -584,23 +586,23 @@ Runs live test parses for TXT and Markdown parsers, reports pass/fail status and
 
 ---
 
-## Frontend UI Guide
+## 🖥️ Frontend UI Guide
 
-### Layout
+### 📐 Layout
 
 The UI uses a **3-column responsive grid**:
 
 - **Left column (1/3)**: Upload zone, health panel, statistics
 - **Right column (2/3)**: Document list with filter bar
 
-### Upload Zone
+### 📤 Upload Zone
 
 1. **Drag and drop** files onto the dashed upload area, or **click to browse**
 2. Select a **chunking strategy** (Semantic / Fixed / Sentence)
 3. Configure **chunk size** and **overlap** (optional — defaults are 1000/200)
 4. Click **Upload** — the file is sent to the backend, parsed, chunked, and appears in the document list
 
-### Document List
+### 📋 Document List
 
 Each document card shows:
 - **Format badge** (PDF / DOCX / TXT / MD) with color coding
@@ -608,7 +610,7 @@ Each document card shows:
 - **Filename**, word count, chunk count
 - **Actions**: View (eye icon), Delete (trash icon), Retry (for failed docs)
 
-### Document Viewer Modal
+### 👁️ Document Viewer Modal
 
 Click the **View** button on any document to open a full-screen modal with 4 tabs:
 
@@ -619,7 +621,7 @@ Click the **View** button on any document to open a full-screen modal with 4 tab
 | **Sections** | Heading hierarchy with level indicators and section text |
 | **Chunks** | All chunks with index, character count, token estimate, section heading, position — each with copy button |
 
-### Health Panel
+### 💚 Health Panel
 
 Shows real-time backend status:
 - **Green dot** = all parsers healthy
@@ -627,13 +629,13 @@ Shows real-time backend status:
 - Lists each parser with its status
 - **Run Diagnostics** button triggers live test parses
 
-### Statistics Panel
+### 📊 Statistics Panel
 
 Four metric cards: Total Documents, Ready, Failed, Total Chunks.
 
 ---
 
-## Document Processing Pipeline
+## 🔄 Document Processing Pipeline
 
 Every uploaded document goes through this exact sequence:
 
@@ -667,9 +669,9 @@ If any step fails, the document moves to `FAILED` status with a descriptive erro
 
 ---
 
-## Parsers — Detailed Implementation
+## 🔍 Parsers — Detailed Implementation
 
-### PDFParser (`parsers/pdf_parser.py`)
+### 📕 PDFParser (`parsers/pdf_parser.py`)
 
 - **Library**: PyPDF2 ≥ 3.0.0
 - **Validation**: Checks PDF magic bytes (`%PDF`), detects password protection, catches corrupt file errors
@@ -678,7 +680,7 @@ If any step fails, the document moves to `FAILED` status with a descriptive erro
 - **Sections**: Each page becomes a section with heading "Page N"
 - **Edge cases**: Empty pages are skipped, encrypted PDFs return a clear error
 
-### DOCXParser (`parsers/docx_parser.py`)
+### 📘 DOCXParser (`parsers/docx_parser.py`)
 
 - **Library**: python-docx ≥ 1.0.0
 - **Validation**: Checks ZIP file integrity (DOCX is a ZIP archive), catches `BadZipFile`
@@ -687,7 +689,7 @@ If any step fails, the document moves to `FAILED` status with a descriptive erro
 - **Sections**: Built from heading hierarchy — each heading starts a new section containing all paragraphs until the next heading
 - **Edge cases**: Documents with no headings produce a single "Document" section
 
-### TXTParser (`parsers/txt_parser.py`)
+### 📝 TXTParser (`parsers/txt_parser.py`)
 
 - **Library**: chardet ≥ 5.2.0
 - **Validation**: Checks file is not empty
@@ -696,7 +698,7 @@ If any step fails, the document moves to `FAILED` status with a descriptive erro
 - **Sections**: Splits on double newlines (`\n\n`) to create paragraph-level sections
 - **Edge cases**: Falls back to UTF-8 if chardet confidence is below threshold
 
-### MarkdownParser (`parsers/markdown_parser.py`)
+### 📗 MarkdownParser (`parsers/markdown_parser.py`)
 
 - **Library**: markdown-it-py ≥ 3.0.0
 - **Validation**: Checks file is not empty
@@ -707,11 +709,11 @@ If any step fails, the document moves to `FAILED` status with a descriptive erro
 
 ---
 
-## Chunking Strategies — Detailed Implementation
+## ✂️ Chunking Strategies — Detailed Implementation
 
 All strategies are in `chunking/strategies.py` and produce `Chunk` objects with consistent fields.
 
-### Semantic Chunking (`semantic_chunks`)
+### 🧠 Semantic Chunking (`semantic_chunks`)
 
 1. Uses the document's `sections[]` array as natural split points
 2. Each section becomes one chunk (preserving logical boundaries)
@@ -719,14 +721,14 @@ All strategies are in `chunking/strategies.py` and produce `Chunk` objects with 
 4. Falls back to fixed-size chunking if the document has ≤ 1 section
 5. **Best for**: Structured documents with headings (DOCX, Markdown)
 
-### Fixed-Size Chunking (`fixed_size_chunks`)
+### 📏 Fixed-Size Chunking (`fixed_size_chunks`)
 
 1. Walks through `full_text` in `chunk_size`-character steps
 2. Each chunk overlaps with the previous by `overlap` characters
 3. Tracks which section heading each chunk falls under
 4. **Best for**: Uniform chunk sizes needed for embedding models with token limits
 
-### Sentence Chunking (`sentence_chunks`)
+### 💬 Sentence Chunking (`sentence_chunks`)
 
 1. Splits text on sentence boundaries using regex (`(?<=[.!?])\s+`)
 2. Accumulates sentences until `chunk_size` is reached
@@ -735,15 +737,15 @@ All strategies are in `chunking/strategies.py` and produce `Chunk` objects with 
 5. Falls back to fixed-size if no sentence boundaries are found
 6. **Best for**: Natural prose without clear structural headings
 
-### Token Estimation
+### 🔢 Token Estimation
 
 All chunks include `token_count_estimate` calculated as `len(text) // 4` (rough approximation for English text at ~4 characters per token). This is useful for staying within LLM context windows.
 
 ---
 
-## Data Models
+## 📊 Data Models
 
-### DocumentRecord (Internal Storage)
+### 📄 DocumentRecord (Internal Storage)
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -763,7 +765,7 @@ All chunks include `token_count_estimate` calculated as `len(text) // 4` (rough 
 | `retry_count` | integer | Number of retry attempts |
 | `batch_id` | string | Batch identifier (if batch upload) |
 
-### Chunk
+### ✂️ Chunk
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -778,9 +780,9 @@ All chunks include `token_count_estimate` calculated as `len(text) // 4` (rough 
 
 ---
 
-## Error Handling
+## ⚠️ Error Handling
 
-### Error Types
+### 🚨 Error Types
 
 | Error Type | Cause | Suggested Action |
 |------------|-------|-----------------|
@@ -792,7 +794,7 @@ All chunks include `token_count_estimate` calculated as `len(text) // 4` (rough 
 | `FILE_TOO_LARGE` | Exceeds `MAX_FILE_SIZE` | Reduce file size or increase the limit |
 | `ENCODING_ERROR` | Text encoding could not be detected | Retry with `force_encoding` parameter |
 
-### HTTP Status Codes
+### 📬 HTTP Status Codes
 
 | Code | Meaning |
 |------|---------|
@@ -804,11 +806,11 @@ All chunks include `token_count_estimate` calculated as `len(text) // 4` (rough 
 
 ---
 
-## Extending with Custom Parsers
+## 🧩 Extending with Custom Parsers
 
 The parser system is designed for extensibility via the `BaseParser` abstract class and `ParserRegistry`.
 
-### Step 1: Create a Parser
+### 1️⃣ Step 1: Create a Parser
 
 ```python
 # backend/app/parsers/csv_parser.py
@@ -848,7 +850,7 @@ class CSVParser(BaseParser):
         return ParseResult(content=content, metadata=metadata, parsing_info=parsing_info)
 ```
 
-### Step 2: Register It
+### 2️⃣ Step 2: Register It
 
 ```python
 # In backend/app/parsers/registry.py, add to create_default_registry():
@@ -857,7 +859,7 @@ from app.parsers.csv_parser import CSVParser
 registry.register(".csv", CSVParser())
 ```
 
-### Step 3: Allow the Extension
+### 3️⃣ Step 3: Allow the Extension
 
 ```python
 # In backend/app/config.py:
@@ -866,7 +868,7 @@ SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".csv"}
 
 ---
 
-## Limitations & Known Constraints
+## 🚧 Limitations & Known Constraints
 
 | Limitation | Detail |
 |------------|--------|
@@ -880,9 +882,9 @@ SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".csv"}
 
 ---
 
-## Troubleshooting
+## 🛠️ Troubleshooting
 
-### Backend won't start: `Address already in use`
+### 🔴 Backend won't start: `Address already in use`
 
 Another process is using the port. Either kill it or use a different port:
 ```bash
@@ -891,7 +893,7 @@ lsof -ti:8001 | xargs kill -9    # Kill process on port 8001
 uvicorn app.main:app --reload --port 8002
 ```
 
-### `ModuleNotFoundError: No module named 'magic'`
+### 🔴 `ModuleNotFoundError: No module named 'magic'`
 
 Install libmagic system library:
 ```bash
@@ -899,17 +901,17 @@ brew install libmagic          # macOS
 sudo apt-get install libmagic1 # Ubuntu
 ```
 
-### Frontend shows "Failed to load documents"
+### 🟡 Frontend shows "Failed to load documents"
 
 - Verify the backend is running: `curl http://localhost:8001/api/health`
 - Check the proxy target in `frontend/vite.config.js` matches the backend port
 - Restart the frontend dev server after changing `vite.config.js`
 
-### PDF upload returns empty text
+### 🟡 PDF upload returns empty text
 
 The PDF likely contains scanned images, not a text layer. PyPDF2 cannot OCR. Consider pre-processing with an OCR tool (Tesseract) before uploading.
 
-### Encoding errors on TXT files
+### 🟡 Encoding errors on TXT files
 
 Try retrying the document with a forced encoding:
 ```bash
@@ -918,7 +920,7 @@ curl -X POST http://localhost:8001/api/documents/{id}/retry \
   -d '{"force_encoding": "latin-1"}'
 ```
 
-### CORS errors in browser console
+### 🟡 CORS errors in browser console
 
 Add your frontend origin to the `CORS_ORIGINS` environment variable:
 ```bash
