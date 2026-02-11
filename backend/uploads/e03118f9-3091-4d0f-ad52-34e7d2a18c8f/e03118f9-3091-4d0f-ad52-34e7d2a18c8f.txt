@@ -1,0 +1,5 @@
+Hello World. This is a test document for the multi-format document loader.
+
+This is the second paragraph with more content. It demonstrates that the TXT parser can handle multiple paragraphs and detect encoding properly.
+
+The third paragraph contains some numbers: 12345 and special characters: @#$%.
